@@ -11,6 +11,8 @@ import type {
   ProfileRow,
 } from "@/lib/supabase/types";
 
+export const instant = false;
+
 export const metadata: Metadata = createPageMetadata({
   title: "Order Detail",
   description: "Protected NAINTRAM order detail.",

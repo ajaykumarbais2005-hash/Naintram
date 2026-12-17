@@ -9,12 +9,14 @@ import { calculateShipping, validateCoupon } from "@/lib/coupon";
 import { isSupabaseServerConfigured } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 
-function aggregateQuantities(items: CheckoutItem[]): Map<string, number> {
+function aggregateVariantQuantities(items: CheckoutItem[]): Map<string, number> {
   const quantities = new Map<string, number>();
   for (const item of items) {
+    const variant = item.size_or_shade ?? "Standard";
+    const key = `${item.product_id}:${variant}`;
     quantities.set(
-      item.product_id,
-      (quantities.get(item.product_id) ?? 0) + item.quantity
+      key,
+      (quantities.get(key) ?? 0) + item.quantity
     );
   }
   return quantities;
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
   const productIds = [...new Set(items.map((item) => item.product_id))];
   const { data: products, error } = await supabase
     .from("products")
-    .select("id,price,stock")
+    .select("id,price,product_variants(*)")
     .in("id", productIds);
 
   if (error) {
@@ -72,11 +74,15 @@ export async function POST(request: Request) {
   const productMap = new Map(
     (products ?? []).map((product) => [product.id, product])
   );
-  const quantities = aggregateQuantities(items);
+  const quantities = aggregateVariantQuantities(items);
   let subtotal = 0;
-  for (const [productId, quantity] of quantities) {
+  for (const [key, quantity] of quantities) {
+    const [productId, variant] = key.split(":");
     const product = productMap.get(productId);
-    if (!product || quantity > Number(product.stock)) {
+    const selectedVariant = product?.product_variants?.find(
+      (candidate) => candidate.size_or_shade === variant
+    );
+    if (!product || !selectedVariant || quantity > Number(selectedVariant.stock)) {
       return NextResponse.json(
         { error: "One or more cart items are unavailable." },
         { status: 409 }

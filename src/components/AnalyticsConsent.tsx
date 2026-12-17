@@ -44,7 +44,7 @@ export function AnalyticsConsent() {
             <button
               type="button"
               onClick={() => saveChoice("accepted")}
-              className="rounded-full bg-highlight text-on-highlight px-gutter-md py-gutter-xs font-body text-label-md"
+              className="rounded-full bg-accent text-on-accent hover:bg-rose-deep hover:text-on-primary px-gutter-md py-gutter-xs font-body text-label-md"
             >
               Allow analytics
             </button>

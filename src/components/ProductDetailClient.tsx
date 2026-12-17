@@ -7,7 +7,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { BagIcon, CloseIcon, HeartIcon } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
-import { formatINR, type Product } from "@/data/catalog";
+import {
+  formatINR,
+  getVariantStock,
+  type Product,
+} from "@/data/catalog";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import type { ReviewRow } from "@/lib/supabase/types";
@@ -67,19 +71,35 @@ export function ProductDetailClient({
   const [reviewSuccess, setReviewSuccess] = useState(false);
   const [recentProducts, setRecentProducts] = useState<Product[]>([]);
 
+  const selectedVariant =
+    product.category === "clothing" ? selectedSize : selectedShade;
+
   const liked =
     wishlistHydrated && wishlistItems.some((item) => item.id === product.id);
 
   const alreadyInCartQty = cartHydrated
     ? cartItems.reduce(
-        (sum, item) => (item.productId === product.id ? sum + item.quantity : sum),
+        (sum, item) =>
+          item.productId === product.id && item.variant === selectedVariant
+            ? sum + item.quantity
+            : sum,
         0
       )
     : 0;
 
   const isOutOfStock = product.stock <= 0;
-  const remainingStock = Math.max(0, product.stock - alreadyInCartQty);
-  const isMaxedInCart = !isOutOfStock && remainingStock === 0;
+  const selectedVariantStock = getVariantStock(product, selectedVariant);
+  const displayStock = selectedVariant
+    ? selectedVariantStock
+    : product.stock;
+  const remainingStock = Math.max(
+    0,
+    selectedVariantStock - alreadyInCartQty
+  );
+  const isVariantOutOfStock =
+    selectedVariant.trim().length > 0 && selectedVariantStock <= 0;
+  const isMaxedInCart =
+    selectedVariantStock > 0 && remainingStock === 0;
   const clampedQuantity = Math.max(1, Math.min(quantity, Math.max(1, remainingStock)));
   const isVariantMissing =
     product.category === "clothing"
@@ -164,7 +184,13 @@ export function ProductDetailClient({
   };
 
   const handleAddToCart = () => {
-    if (isOutOfStock || isMaxedInCart || isVariantMissing) return;
+    if (
+      isOutOfStock ||
+      isVariantOutOfStock ||
+      isMaxedInCart ||
+      isVariantMissing
+    )
+      return;
 
     const variant =
       product.category === "clothing"
@@ -202,7 +228,7 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl pb-section items-start">
         {/* Large Image Gallery */}
         <div className="lg:col-span-6 flex flex-col gap-gutter-md">
-          <div className="rounded-lg bg-surface-card p-gutter-sm shadow-soft">
+          <div className="clay p-gutter-sm">
             <Image
               src={activeImage}
               alt={product.name}
@@ -223,7 +249,7 @@ export function ProductDetailClient({
                   key={`${imgSrc}-${idx}`}
                   type="button"
                   onClick={() => setActiveImage(imgSrc)}
-                  className={`rounded-lg bg-surface-card p-gutter-xs shadow-soft cursor-pointer transition-colors ${
+                  className={`clay clay-press p-gutter-xs cursor-pointer transition-colors ${
                     isSelected ? "border border-outline" : "border border-transparent"
                   }`}
                 >
@@ -243,7 +269,7 @@ export function ProductDetailClient({
         </div>
 
         {/* Product Details */}
-        <div className="lg:col-span-6 rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg">
+        <div className="clay lg:col-span-6 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
             <div className="flex items-center justify-between gap-gutter-sm">
               {product.bestseller && !isOutOfStock ? (
@@ -267,7 +293,7 @@ export function ProductDetailClient({
                 <span className="inline-flex items-center gap-gutter-xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-highlight" />
                   <span className="font-body text-label-md text-on-surface tabular-nums">
-                    In Stock ({product.stock} available)
+                    In Stock ({displayStock} available)
                   </span>
                 </span>
               )}
@@ -315,10 +341,10 @@ export function ProductDetailClient({
                       type="button"
                       disabled={isOutOfStock}
                       onClick={() => setSelectedSize(size)}
-                      className={`rounded-full px-gutter-md py-gutter-xs font-body text-label-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      className={`clay-pill clay-press px-gutter-md py-gutter-xs font-body text-label-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                         selected
                           ? "bg-primary text-on-primary"
-                          : "border border-outline bg-transparent text-on-surface hover:bg-surface-tint"
+                          : "bg-surface-card text-on-surface hover:bg-surface-tint"
                       }`}
                     >
                       {size}
@@ -352,10 +378,10 @@ export function ProductDetailClient({
                       type="button"
                       disabled={isOutOfStock}
                       onClick={() => setSelectedShade(shade.name)}
-                      className={`inline-flex items-center gap-gutter-xs rounded-full px-gutter-md py-gutter-xs font-body text-label-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      className={`clay-pill clay-press inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs font-body text-label-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                         selected
                           ? "bg-primary text-on-primary"
-                          : "border border-outline bg-transparent text-on-surface hover:bg-surface-tint"
+                          : "bg-surface-card text-on-surface hover:bg-surface-tint"
                       }`}
                     >
                       <span
@@ -374,13 +400,17 @@ export function ProductDetailClient({
 
           {/* Quantity Stepper & Add to Cart */}
           <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-            <div className="inline-flex items-center rounded-full border border-outline bg-surface-card px-gutter-xs py-gutter-xs">
+            <div className="clay-inset inline-flex items-center px-gutter-xs py-gutter-xs">
               <button
                 type="button"
-                disabled={isOutOfStock || clampedQuantity <= 1}
+                disabled={
+                  isOutOfStock ||
+                  isVariantOutOfStock ||
+                  clampedQuantity <= 1
+                }
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Decrease quantity"
-                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-tint font-body text-title-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="clay-pill clay-press w-9 h-9 inline-flex items-center justify-center text-on-surface hover:bg-surface-tint font-body text-title-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 −
               </button>
@@ -389,12 +419,16 @@ export function ProductDetailClient({
               </span>
               <button
                 type="button"
-                disabled={isOutOfStock || clampedQuantity >= remainingStock}
+                disabled={
+                  isOutOfStock ||
+                  isVariantOutOfStock ||
+                  clampedQuantity >= remainingStock
+                }
                 onClick={() =>
                   setQuantity((q) => Math.min(Math.max(1, remainingStock), q + 1))
                 }
                 aria-label="Increase quantity"
-                className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-tint font-body text-title-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="clay-pill clay-press w-9 h-9 inline-flex items-center justify-center text-on-surface hover:bg-surface-tint font-body text-title-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -404,16 +438,21 @@ export function ProductDetailClient({
               type="button"
               variant="primary"
               size="lg"
-              disabled={isOutOfStock || isMaxedInCart || isVariantMissing}
+              disabled={
+                isOutOfStock ||
+                isVariantOutOfStock ||
+                isMaxedInCart ||
+                isVariantMissing
+              }
               onClick={handleAddToCart}
               className="flex-1"
             >
               <BagIcon className="w-5 h-5" />
               <span className="tabular-nums">
-                {isOutOfStock
+                {isOutOfStock || isVariantOutOfStock
                   ? "Out of stock"
                   : isMaxedInCart
-                    ? `Max Stock in Bag (${product.stock})`
+                    ? `Max Stock in Bag (${selectedVariantStock})`
                     : isVariantMissing
                       ? product.category === "clothing"
                         ? "Select a Size"
@@ -454,12 +493,12 @@ export function ProductDetailClient({
                   setPincodeStatus(null);
                 }}
                 placeholder="6-digit PIN code"
-                className="w-full rounded-full border border-outline bg-surface-card px-gutter-md py-gutter-sm font-body text-body-sm"
+                className="clay-inset w-full px-gutter-md py-gutter-sm font-body text-body-sm"
               />
               <button
                 type="button"
                 onClick={handlePincodeCheck}
-                className="rounded-full border border-outline px-gutter-md py-gutter-sm font-body text-label-md"
+                className="clay-pill clay-press px-gutter-md py-gutter-sm font-body text-label-md"
               >
                 Check
               </button>
@@ -498,7 +537,7 @@ export function ProductDetailClient({
         </section>
       )}
 
-      <section className="pb-section rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft">
+      <section className="clay pb-section p-gutter-lg md:p-gutter-xl">
         <h2 className="font-headline text-headline-md text-on-surface">
           Reviews &amp; ratings
         </h2>
@@ -519,7 +558,7 @@ export function ProductDetailClient({
               <select
                 value={reviewRating}
                 onChange={(event) => setReviewRating(Number(event.target.value))}
-                className="ml-gutter-sm rounded-full border border-outline px-gutter-sm py-gutter-xs"
+                className="clay-inset ml-gutter-sm px-gutter-sm py-gutter-xs"
               >
                 {[5, 4, 3, 2, 1].map((rating) => (
                   <option key={rating} value={rating}>
@@ -533,7 +572,7 @@ export function ProductDetailClient({
               onChange={(event) => setReviewComment(event.target.value)}
               placeholder="Share your experience..."
               maxLength={1000}
-              className="rounded-md border border-outline bg-surface-card px-gutter-md py-gutter-sm font-body text-body-sm"
+              className="clay-inset px-gutter-md py-gutter-sm font-body text-body-sm"
             />
             <Button type="submit" variant="primary" size="sm" className="w-fit">
               Submit review

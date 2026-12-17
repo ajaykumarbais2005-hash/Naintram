@@ -50,7 +50,7 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="lg:col-span-6">
-          <div className="rounded-lg bg-surface-card p-gutter-sm shadow-soft">
+          <div className="clay p-gutter-sm">
             <Image
               src="/images/editorial_atelier.jpg"
               alt="NAINTRAM textiles and botanical ingredients"
@@ -69,9 +69,9 @@ export default function AboutPage() {
         {VALUES.map(({ icon: Icon, title, description }) => (
           <article
             key={title}
-            className="rounded-lg bg-surface-card p-gutter-xl shadow-soft flex flex-col gap-gutter-sm"
+            className="clay p-gutter-xl flex flex-col gap-gutter-sm"
           >
-            <span className="w-10 h-10 rounded-full bg-surface-tint text-on-surface inline-flex items-center justify-center">
+            <span className="clay-pill w-10 h-10 bg-surface-tint text-on-surface inline-flex items-center justify-center">
               <Icon className="w-5 h-5" />
             </span>
             <h2 className="font-headline text-headline-sm text-on-surface">{title}</h2>

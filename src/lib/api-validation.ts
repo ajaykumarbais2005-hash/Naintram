@@ -20,6 +20,7 @@ export const checkoutCreateSchema = z.object({
     pin: z.string().regex(/^[0-9]{6}$/),
   }),
   couponCode: z.string().trim().max(40).nullable().optional(),
+  payment_method: z.enum(["online", "cod"]).default("online"),
 });
 
 export const checkoutVerifySchema = z.object({
@@ -83,8 +84,13 @@ export const adminProductCreateSchema = z.object({
   category: z.enum(["clothing", "cosmetics"]),
   description: z.string().trim().max(4000),
   price: z.number().finite().min(0).max(1000000),
-  stock: z.number().int().min(0).max(1000000),
-  sizes_or_shades: z.array(z.string().trim().min(1).max(80)).max(100),
+  variants: z.array(
+    z.object({
+      size_or_shade: z.string().trim().min(1).max(80),
+      stock: z.number().int().min(0).max(1000000),
+      sku: z.string().trim().min(1).max(80).optional(),
+    })
+  ).min(1).max(100),
   image_url: z.string().url().nullable().optional(),
 });
 
@@ -96,6 +102,44 @@ export const adminOrderStatusSchema = z.object({
   status: z.enum(["Placed", "Packed", "Shipped", "Delivered"]),
   courier_name: z.string().trim().min(1).max(80).optional(),
   tracking_url: z.string().url().max(2048).optional(),
+  payment_status: z.enum(["paid"]).optional(),
+});
+
+export const savedAddressSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(160),
+  phone: z.string().trim().min(1).max(160),
+  line1: z.string().trim().min(1).max(160),
+  city: z.string().trim().min(1).max(160),
+  state: z.string().trim().min(1).max(160),
+  pincode: z.string().regex(/^[0-9]{6}$/),
+  is_default: z.boolean().optional(),
+});
+
+export const savedAddressUpdateSchema = savedAddressSchema.partial().refine(
+  (value) => Object.keys(value).length > 0
+);
+
+export const adminVariantStockSchema = z.object({
+  size_or_shade: z.string().trim().min(1).max(80),
+  stock: z.number().int().min(0).max(1000000),
+});
+
+export const trackOrderSchema = z.object({
+  order_id: uuidSchema,
+  phone: z.string().trim().min(1).max(160),
+});
+
+export const returnRequestSchema = z.object({
+  order_id: uuidSchema,
+  order_item_id: uuidSchema,
+  type: z.enum(["return", "exchange"]),
+  reason: z.string().trim().min(3).max(1000).transform(sanitizeUserText),
+  unopened: z.boolean(),
+});
+
+export const returnStatusSchema = z.object({
+  status: z.enum(["approved", "rejected", "received", "refunded"]),
 });
 
 export const searchSchema = z.object({

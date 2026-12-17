@@ -3,6 +3,12 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { OrderStatus } from "@/lib/supabase/types";
 
+const EMAIL_THEME = {
+  ink: "#381A27",
+  deepRose: "#6E2D40",
+  blush: "#F7E4E9",
+} as const;
+
 interface EmailOrder {
   id: string;
   user_id: string;
@@ -38,8 +44,8 @@ export async function sendContactEmail({
     to: "hello@naintram.in",
     subject: `Website contact — ${name}`,
     html: `
-      <div style="font-family:Arial,sans-serif;color:#2B1038">
-        <h1 style="font-family:Georgia,serif">New NAINTRAM contact message</h1>
+      <div style="font-family:Arial,sans-serif;color:${EMAIL_THEME.ink};background-color:${EMAIL_THEME.blush};padding:24px">
+        <h1 style="font-family:Georgia,serif;color:${EMAIL_THEME.deepRose}">New NAINTRAM contact message</h1>
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Message:</strong></p>
@@ -179,8 +185,8 @@ export async function sendOrderConfirmationEmail(
     to: email,
     subject: `Order confirmed — ${order.id}`,
     html: `
-      <div style="font-family:Arial,sans-serif;color:#2B1038">
-        <h1 style="font-family:Georgia,serif">Thank you for your NAINTRAM order</h1>
+      <div style="font-family:Arial,sans-serif;color:${EMAIL_THEME.ink};background-color:${EMAIL_THEME.blush};padding:24px">
+        <h1 style="font-family:Georgia,serif;color:${EMAIL_THEME.deepRose}">Thank you for your NAINTRAM order</h1>
         <p>Your payment has been verified and order <strong>${escapeHtml(order.id)}</strong> is confirmed.</p>
         <ul>${items}</ul>
         <p><strong>Total: ${formatINR(Number(order.total))}</strong></p>
@@ -209,8 +215,8 @@ export async function sendOrderStatusEmail(
     to: email,
     subject: `Order ${order.id} is now ${status}`,
     html: `
-      <div style="font-family:Arial,sans-serif;color:#2B1038">
-        <h1 style="font-family:Georgia,serif">Your order is ${escapeHtml(status)}</h1>
+      <div style="font-family:Arial,sans-serif;color:${EMAIL_THEME.ink};background-color:${EMAIL_THEME.blush};padding:24px">
+        <h1 style="font-family:Georgia,serif;color:${EMAIL_THEME.deepRose}">Your order is ${escapeHtml(status)}</h1>
         <p>Order <strong>${escapeHtml(order.id)}</strong> has been updated to <strong>${escapeHtml(status)}</strong>.</p>
         ${tracking}
         <p>Track it from your NAINTRAM account at /orders.</p>

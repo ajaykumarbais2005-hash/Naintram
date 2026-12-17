@@ -7,7 +7,7 @@ import {
 } from "@/data/catalog";
 import { createClient, isSupabaseServerConfigured } from "./server";
 import { createServiceClient } from "./service";
-import type { ProductRow, ReviewRow } from "./types";
+import type { ProductRow, ProductVariantRow, ReviewRow } from "./types";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,8 +21,19 @@ export function mapSupabaseRowToProduct(row: ProductRow): Product {
       ? "/images/cat_apparel.jpg"
       : "/images/cat_cosmetics.jpg";
   const image = row.image_url || defaultImg;
-  const variants = Array.isArray(row.sizes_or_shades) ? row.sizes_or_shades : [];
-  const stock = Number(row.stock ?? 0);
+  const variantRows = Array.isArray(row.product_variants)
+    ? row.product_variants
+    : [];
+  const variants = variantRows.map((variant) => ({
+    sizeOrShade: variant.size_or_shade,
+    stock: Number(variant.stock),
+    sku: variant.sku,
+  }));
+  const optionNames = variants.map((variant) => variant.sizeOrShade);
+  const stock = variants.reduce(
+    (sum, variant) => sum + variant.stock,
+    0
+  );
   const reviewRatings = Array.isArray(row.reviews)
     ? row.reviews.map((review) => Number(review.rating))
     : [];
@@ -53,15 +64,16 @@ export function mapSupabaseRowToProduct(row: ProductRow): Product {
     bestseller: stock > 0 && stock <= 15,
     stock,
     inStock: stock > 0,
+    variants,
     sizes:
       row.category === "clothing"
-        ? variants.length > 0
-          ? variants
+        ? optionNames.length > 0
+          ? optionNames
           : ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
         : undefined,
     shades:
-      row.category === "cosmetics" && variants.length > 0
-        ? variants.map((name) => ({ name, hex: getShadeHex(name) }))
+      row.category === "cosmetics" && optionNames.length > 0
+        ? optionNames.map((name) => ({ name, hex: getShadeHex(name) }))
         : undefined,
     specs: [
       {
@@ -84,6 +96,42 @@ export interface FetchProductsResult {
   counts: { all: number; clothing: number; cosmetics: number };
   source: "supabase" | "static";
   error: string | null;
+}
+
+function isMissingProductsTableError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const code = "code" in error ? error.code : undefined;
+  const message = "message" in error ? error.message : undefined;
+
+  return (
+    code === "PGRST205" ||
+    (typeof message === "string" &&
+      message.includes("public.products") &&
+      message.includes("schema cache"))
+  );
+}
+
+function getStaticProductDetail(idOrSlug: string): {
+  product: Product | null;
+  related: Product[];
+  source: "static";
+} {
+  const product =
+    PRODUCTS.find((item) => item.id === idOrSlug || item.slug === idOrSlug) ??
+    null;
+
+  return {
+    product,
+    related: product
+      ? PRODUCTS.filter(
+          (item) => item.category === product.category && item.id !== product.id
+        ).slice(0, 4)
+      : [],
+    source: "static",
+  };
 }
 
 function getStaticCatalog({
@@ -139,7 +187,9 @@ export async function fetchProductsFromCatalog({
   try {
     const supabase = await createClient();
 
-    let dbQuery = supabase.from("products").select("*, reviews(rating)");
+    let dbQuery = supabase
+      .from("products")
+      .select("*, reviews(rating)");
     if (category === "clothing" || category === "cosmetics") {
       dbQuery = dbQuery.eq("category", category);
     }
@@ -159,9 +209,16 @@ export async function fetchProductsFromCatalog({
       dbQuery = dbQuery.order("created_at", { ascending: false });
     }
 
-    const [{ data, error }, { count: allCount }, { count: clothingCount }, { count: cosmeticsCount }] =
+    const [
+      { data, error },
+      { data: variantData, error: variantError },
+      { count: allCount },
+      { count: clothingCount },
+      { count: cosmeticsCount },
+    ] =
       await Promise.all([
         dbQuery,
+        supabase.from("product_variants").select("*"),
         supabase.from("products").select("*", { count: "exact", head: true }),
         supabase
           .from("products")
@@ -173,14 +230,32 @@ export async function fetchProductsFromCatalog({
           .eq("category", "cosmetics"),
       ]);
 
-    if (error) {
+    if (error || variantError) {
+      if (
+        isMissingProductsTableError(error) ||
+        isMissingProductsTableError(variantError)
+      ) {
+        return getStaticCatalog({ category, query, sort });
+      }
+
       return {
         ...getStaticCatalog({ category, query, sort }),
-        error: error.message,
+        error: error?.message ?? variantError?.message ?? "Failed to load products",
       };
     }
 
-    const mapped = ((data as ProductRow[] | null) ?? []).map(mapSupabaseRowToProduct);
+    const productRows =
+      (data as Array<Omit<ProductRow, "product_variants">> | null) ?? [];
+    const variantRows =
+      (variantData as ProductVariantRow[] | null) ?? [];
+    const mapped = productRows.map((row) =>
+      mapSupabaseRowToProduct({
+        ...row,
+        product_variants: variantRows.filter(
+          (variant) => variant.product_id === row.id
+        ),
+      })
+    );
     return {
       products: mapped,
       counts: {
@@ -205,16 +280,7 @@ export async function fetchProductDetail(idOrSlug: string): Promise<{
   source: "supabase" | "static";
 }> {
   if (!isSupabaseServerConfigured()) {
-    const product =
-      PRODUCTS.find((item) => item.id === idOrSlug || item.slug === idOrSlug) ?? null;
-    return {
-      product,
-      related: product
-        ? PRODUCTS.filter((item) => item.category === product.category && item.id !== product.id)
-            .slice(0, 4)
-        : [],
-      source: "static",
-    };
+    return getStaticProductDetail(idOrSlug);
   }
 
   try {
@@ -222,17 +288,23 @@ export async function fetchProductDetail(idOrSlug: string): Promise<{
     let matchedRow: ProductRow | null = null;
 
     if (UUID_REGEX.test(idOrSlug)) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("products")
-        .select("*, reviews(rating)")
+        .select("*, reviews(rating), product_variants(*)")
         .eq("id", idOrSlug)
         .maybeSingle<ProductRow>();
+      if (isMissingProductsTableError(error)) {
+        return getStaticProductDetail(idOrSlug);
+      }
       matchedRow = data ?? null;
     } else {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("products")
-        .select("*, reviews(rating)")
+        .select("*, reviews(rating), product_variants(*)")
         .order("created_at", { ascending: false });
+      if (isMissingProductsTableError(error)) {
+        return getStaticProductDetail(idOrSlug);
+      }
       const rows = (data as ProductRow[] | null) ?? [];
       matchedRow = rows.find((r) => slugify(r.name) === idOrSlug) ?? null;
     }
@@ -243,7 +315,7 @@ export async function fetchProductDetail(idOrSlug: string): Promise<{
 
     const { data: relatedRows } = await supabase
       .from("products")
-    .select("*, reviews(rating)")
+    .select("*, reviews(rating), product_variants(*)")
       .neq("id", matchedRow.id)
     .eq("category", matchedRow.category)
       .order("created_at", { ascending: false })
@@ -257,16 +329,7 @@ export async function fetchProductDetail(idOrSlug: string): Promise<{
       source: "supabase",
     };
   } catch {
-    const product =
-      PRODUCTS.find((item) => item.id === idOrSlug || item.slug === idOrSlug) ?? null;
-    return {
-      product,
-      related: product
-        ? PRODUCTS.filter((item) => item.category === product.category && item.id !== product.id)
-            .slice(0, 4)
-        : [],
-      source: "static",
-    };
+    return getStaticProductDetail(idOrSlug);
   }
 }
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { checkoutCreateSchema, parseJsonBody } from "@/lib/api-validation";
-import { PRODUCTS } from "@/data/catalog";
+import { getVariantStock, PRODUCTS } from "@/data/catalog";
 import {
   parseCheckoutAddress,
   parseCheckoutItems,
@@ -10,6 +10,7 @@ import {
 import { calculateShipping, validateCoupon } from "@/lib/coupon";
 import { checkPincodeServiceability } from "@/lib/serviceability";
 import { getAuthenticatedProfile } from "@/lib/supabase/admin-auth";
+import { createServiceClient } from "@/lib/supabase/service";
 import { isSupabaseServerConfigured } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -20,12 +21,14 @@ interface RazorpayOrderResponse {
   error?: { description?: string };
 }
 
-function aggregateQuantities(items: CheckoutItem[]): Map<string, number> {
+function aggregateVariantQuantities(items: CheckoutItem[]): Map<string, number> {
   const quantities = new Map<string, number>();
   for (const item of items) {
+    const variant = item.size_or_shade ?? "Standard";
+    const key = `${item.product_id}:${variant}`;
     quantities.set(
-      item.product_id,
-      (quantities.get(item.product_id) ?? 0) + item.quantity
+      key,
+      (quantities.get(key) ?? 0) + item.quantity
     );
   }
   return quantities;
@@ -49,6 +52,7 @@ export async function POST(request: Request) {
   const address = parseCheckoutAddress(body.address);
   const couponCode =
     typeof body.couponCode === "string" ? body.couponCode.trim() : "";
+  const paymentMethod = body.payment_method;
   if (!items || !address) {
     return NextResponse.json(
       { error: "A valid cart and delivery address are required." },
@@ -56,22 +60,26 @@ export async function POST(request: Request) {
     );
   }
 
-  if (isSupabaseServerConfigured()) {
-    const serviceability = await checkPincodeServiceability(address.pin);
-    if (!serviceability.serviceable) {
+  const demoMode =
+    !isSupabaseServerConfigured() ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    (paymentMethod === "online" &&
+      (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+        !process.env.RAZORPAY_KEY_SECRET));
+
+  if (demoMode) {
+    if (paymentMethod === "cod") {
       return NextResponse.json(
-        { error: serviceability.error ?? "PIN code is not serviceable." },
-        { status: 409 }
+        { error: "COD requires Supabase configuration." },
+        { status: 503 }
       );
     }
-  }
-
-  if (!isSupabaseServerConfigured()) {
     const productMap = new Map(PRODUCTS.map((product) => [product.id, product]));
-    const quantities = aggregateQuantities(items);
+    const quantities = aggregateVariantQuantities(items);
     let total = 0;
 
-    for (const [productId, quantity] of quantities) {
+    for (const [key, quantity] of quantities) {
+      const [productId, variant] = key.split(":");
       const product = productMap.get(productId);
       if (!product) {
         return NextResponse.json(
@@ -79,7 +87,7 @@ export async function POST(request: Request) {
           { status: 409 }
         );
       }
-      if (quantity > product.stock) {
+      if (quantity > getVariantStock(product, variant)) {
         return NextResponse.json(
           { error: "One or more cart items are out of stock." },
           { status: 409 }
@@ -117,6 +125,14 @@ export async function POST(request: Request) {
     });
   }
 
+  const serviceability = await checkPincodeServiceability(address.pin);
+  if (!serviceability.serviceable) {
+    return NextResponse.json(
+      { error: serviceability.error ?? "PIN code is not serviceable." },
+      { status: 409 }
+    );
+  }
+
   const { supabase, user } = await getAuthenticatedProfile();
   if (!supabase || !user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -125,7 +141,7 @@ export async function POST(request: Request) {
   const productIds = [...new Set(items.map((item) => item.product_id))];
   const { data: products, error: productsError } = await supabase
     .from("products")
-    .select("id, price, stock, sizes_or_shades")
+    .select("id, price, category, sizes_or_shades, product_variants(*)")
     .in("id", productIds);
 
   if (productsError) {
@@ -138,11 +154,12 @@ export async function POST(request: Request) {
   const productMap = new Map(
     (products ?? []).map((product) => [product.id, product])
   );
-  const quantities = aggregateQuantities(items);
+  const quantities = aggregateVariantQuantities(items);
   let total = 0;
 
-  for (const item of items) {
-    const product = productMap.get(item.product_id);
+  for (const [key, quantity] of quantities) {
+    const [productId, variant] = key.split(":");
+    const product = productMap.get(productId);
     if (!product) {
       return NextResponse.json(
         { error: "One or more cart items no longer exist." },
@@ -150,21 +167,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const options = Array.isArray(product.sizes_or_shades)
-      ? product.sizes_or_shades
+    const variants = Array.isArray(product.product_variants)
+      ? product.product_variants
       : [];
-    if (
-      options.length > 0 &&
-      (!item.size_or_shade || !options.includes(item.size_or_shade))
-    ) {
+    const selectedVariant = variants.find(
+      (candidate) => candidate.size_or_shade === variant
+    );
+    if (!selectedVariant) {
       return NextResponse.json(
-        { error: `A valid size or shade is required for ${product.id}.` },
+        { error: `A valid size or shade is required for ${productId}.` },
         { status: 400 }
       );
     }
 
-    const quantity = quantities.get(item.product_id) ?? 0;
-    if (quantity > Number(product.stock)) {
+    if (quantity > Number(selectedVariant.stock)) {
       return NextResponse.json(
         { error: "One or more cart items are out of stock." },
         { status: 409 }
@@ -172,7 +188,8 @@ export async function POST(request: Request) {
     }
   }
 
-  for (const [productId, quantity] of quantities) {
+  for (const [key, quantity] of quantities) {
+    const [productId] = key.split(":");
     const product = productMap.get(productId);
     if (!product) continue;
     total += Number(product.price) * quantity;
@@ -188,13 +205,53 @@ export async function POST(request: Request) {
 
   const discount = couponValidation.discount;
   const shipping = calculateShipping(total);
-  const finalTotal = Math.round((total - discount + shipping) * 100) / 100;
+  const codFee = paymentMethod === "cod" ? 49 : 0;
+  const finalTotal = Math.round(
+    (total - discount + shipping + codFee) * 100
+  ) / 100;
+  if (paymentMethod === "cod" && finalTotal > 5000) {
+    return NextResponse.json(
+      { error: "COD is only available for orders up to Rs 5,000." },
+      { status: 400 }
+    );
+  }
   const amount = Math.round(finalTotal * 100);
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     return NextResponse.json(
       { error: "The cart total is invalid." },
       { status: 400 }
     );
+  }
+
+  if (paymentMethod === "cod") {
+    const serviceSupabase = createServiceClient();
+    const { data: orderId, error: codError } = await serviceSupabase.rpc(
+      "create_cod_order",
+      {
+        p_user_id: user.id,
+        p_address: address,
+        p_items: items,
+        p_coupon_code: couponValidation.code,
+        p_expected_amount: finalTotal,
+      }
+    );
+
+    if (codError || typeof orderId !== "string") {
+      return NextResponse.json(
+        { error: codError?.message ?? "Unable to create COD order." },
+        { status: codError ? 409 : 500 }
+      );
+    }
+
+    return NextResponse.json({
+      orderId,
+      paymentMethod: "cod",
+      discount,
+      shipping,
+      codFee,
+      total: finalTotal,
+      couponCode: couponValidation.code,
+    });
   }
 
   const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;

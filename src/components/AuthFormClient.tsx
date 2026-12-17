@@ -105,7 +105,7 @@ export function AuthFormClient() {
 
   return (
     <div className="flex items-center justify-center px-gutter-md md:px-gutter-xl py-section">
-      <div className="w-full max-w-md rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg">
+      <div className="clay w-full max-w-md p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
         <div className="text-center">
           <h1 className="font-headline text-headline-md text-on-surface">Welcome to NAINTRAM</h1>
           <p className="font-body text-body-sm text-on-surface-muted mt-gutter-xs">
@@ -115,7 +115,7 @@ export function AuthFormClient() {
 
         {/* Two Tabs: Login / Sign Up */}
         <div
-          className="grid grid-cols-2 gap-gutter-xs rounded-full bg-surface-tint p-gutter-xs"
+          className="clay-inset grid grid-cols-2 gap-gutter-xs p-gutter-xs"
           role="tablist"
         >
           <button
@@ -127,7 +127,7 @@ export function AuthFormClient() {
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
-            className={`rounded-full py-gutter-xs font-body text-label-lg transition-colors cursor-pointer ${
+            className={`clay-pill clay-press py-gutter-xs font-body text-label-lg transition-colors cursor-pointer ${
               mode === "login"
                 ? "bg-highlight text-on-highlight"
                 : "bg-transparent text-on-surface"
@@ -144,7 +144,7 @@ export function AuthFormClient() {
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
-            className={`rounded-full py-gutter-xs font-body text-label-lg transition-colors cursor-pointer ${
+            className={`clay-pill clay-press py-gutter-xs font-body text-label-lg transition-colors cursor-pointer ${
               mode === "signup"
                 ? "bg-highlight text-on-highlight"
                 : "bg-transparent text-on-surface"
@@ -157,7 +157,7 @@ export function AuthFormClient() {
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-md border border-error bg-error/10 px-gutter-md py-gutter-sm font-body text-body-sm text-error"
+            className="clay-inset bg-error/10 px-gutter-md py-gutter-sm font-body text-body-sm text-error"
           >
             {errorMsg}
           </div>
@@ -166,7 +166,7 @@ export function AuthFormClient() {
         {successMsg && (
           <div
             role="status"
-            className="rounded-md bg-highlight/20 px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface"
+            className="clay-inset bg-success/10 px-gutter-md py-gutter-sm font-body text-body-sm text-success"
           >
             {successMsg}
           </div>
@@ -189,7 +189,7 @@ export function AuthFormClient() {
                 placeholder="you@domain.in"
                 autoComplete="email"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -202,7 +202,7 @@ export function AuthFormClient() {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -236,7 +236,7 @@ export function AuthFormClient() {
                 placeholder="Your name"
                 autoComplete="name"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -248,7 +248,7 @@ export function AuthFormClient() {
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98204 51290"
                 autoComplete="tel"
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -261,7 +261,7 @@ export function AuthFormClient() {
                 placeholder="you@domain.in"
                 autoComplete="email"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -275,7 +275,7 @@ export function AuthFormClient() {
                 autoComplete="new-password"
                 minLength={6}
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 

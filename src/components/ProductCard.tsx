@@ -3,7 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { formatINR, getDefaultVariant, type Product } from "@/data/catalog";
+import {
+  formatINR,
+  getDefaultVariant,
+  getVariantStock,
+  type Product,
+} from "@/data/catalog";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import { Button } from "./Button";
@@ -45,20 +50,35 @@ export function ProductCard({
 
   const inCartQty = cartHydrated
     ? cartItems.reduce(
-        (sum, item) => (item.productId === product.id ? sum + item.quantity : sum),
+        (sum, item) =>
+          item.productId === product.id && item.variant === selectedVariant
+            ? sum + item.quantity
+            : sum,
         0
       )
     : 0;
 
   const isOutOfStock = product.stock <= 0;
-  const isMaxedInCart = !isOutOfStock && inCartQty >= product.stock;
+  const selectedVariantStock = getVariantStock(product, selectedVariant);
+  const isVariantOutOfStock =
+    selectedVariant.trim().length > 0 && selectedVariantStock <= 0;
+  const isMaxedInCart =
+    !isOutOfStock &&
+    selectedVariantStock > 0 &&
+    inCartQty >= selectedVariantStock;
   const requiresVariant =
     (product.sizes?.length ?? 0) > 1 ||
     (product.shades?.length ?? 0) > 1;
   const isVariantMissing = requiresVariant && !selectedVariant.trim();
 
   const handleAction = () => {
-    if (isOutOfStock || isMaxedInCart || isVariantMissing) return;
+    if (
+      isOutOfStock ||
+      isVariantOutOfStock ||
+      isMaxedInCart ||
+      isVariantMissing
+    )
+      return;
 
     if (onAction) {
       onAction(product, selectedVariant);
@@ -89,7 +109,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="rounded-lg bg-surface-card text-on-surface-card p-gutter-md shadow-soft flex flex-col justify-between gap-gutter-md h-full">
+    <article className="clay text-on-surface-card p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
       <div className="flex flex-col gap-gutter-sm">
         <div className="relative">
           <Link
@@ -132,12 +152,12 @@ export function ProductCard({
                     ? `Remove ${product.name} from saved`
                     : `Save ${product.name}`
               }
-              className={`absolute top-gutter-sm right-gutter-sm w-9 h-9 rounded-full shadow-soft inline-flex items-center justify-center transition-colors duration-state-change ease-state-change cursor-pointer ${
+              className={`clay-pill clay-press absolute top-gutter-sm right-gutter-sm w-9 h-9 inline-flex items-center justify-center transition-colors duration-state-change ease-state-change cursor-pointer ${
                 wishlistMode === "remove"
                   ? "bg-surface-card text-on-surface hover:bg-primary hover:text-on-primary"
                   : liked
                     ? "bg-accent text-on-accent"
-                    : "bg-surface-card text-on-surface hover:bg-surface-tint"
+                    : "bg-surface-card text-rose-mid hover:bg-surface-tint"
               }`}
             >
               {wishlistMode === "remove" ? (
@@ -177,10 +197,10 @@ export function ProductCard({
                   key={size}
                   type="button"
                   onClick={() => setSelectedVariant(size)}
-                  className={`rounded-full px-2 py-0.5 font-body text-label-sm transition-colors cursor-pointer ${
+                  className={`clay-pill clay-press px-2 py-0.5 font-body text-label-sm transition-colors cursor-pointer ${
                     active
                       ? "bg-primary text-on-primary"
-                      : "border border-outline-subtle text-on-surface hover:border-outline"
+                      : "bg-surface-card text-on-surface hover:bg-surface-tint"
                   }`}
                 >
                   {size}
@@ -201,10 +221,10 @@ export function ProductCard({
                   title={shade.name}
                   aria-label={`Shade ${shade.name}`}
                   onClick={() => setSelectedVariant(shade.name)}
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-body text-label-sm transition-colors cursor-pointer ${
+                  className={`clay-pill clay-press inline-flex items-center gap-1 px-2 py-0.5 font-body text-label-sm transition-colors cursor-pointer ${
                     active
                       ? "bg-primary text-on-primary"
-                      : "border border-outline-subtle text-on-surface hover:border-outline"
+                      : "bg-surface-card text-on-surface hover:bg-surface-tint"
                   }`}
                 >
                   <span
@@ -227,10 +247,15 @@ export function ProductCard({
           type="button"
           variant="primary"
           size="sm"
-          disabled={isOutOfStock || isMaxedInCart || isVariantMissing}
+          disabled={
+            isOutOfStock ||
+            isVariantOutOfStock ||
+            isMaxedInCart ||
+            isVariantMissing
+          }
           onClick={handleAction}
         >
-          {isOutOfStock
+          {isOutOfStock || isVariantOutOfStock
             ? "Out of stock"
             : isMaxedInCart
               ? "Max in Bag"

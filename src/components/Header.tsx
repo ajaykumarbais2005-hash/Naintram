@@ -25,6 +25,16 @@ const NAV_ITEMS = [
 
 export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
   const pathname = usePathname();
+  return <HeaderView pathname={pathname} isAuthenticated={isAuthenticated} />;
+}
+
+export function HeaderView({
+  pathname = "/",
+  isAuthenticated = false,
+}: {
+  pathname?: string;
+  isAuthenticated?: boolean;
+}) {
   const cartItems = useCartStore((s) => s.items);
   const cartHydrated = useCartStore((s) => s.hasHydrated);
   const wishlistItems = useWishlistStore((s) => s.items);
@@ -45,7 +55,7 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Toggle navigation menu"}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-on-primary hover:bg-accent hover:text-on-accent transition-colors duration-state-change ease-state-change"
+            className="clay-pill clay-press md:hidden inline-flex items-center justify-center w-9 h-9 text-on-primary hover:bg-rose hover:text-on-accent transition-colors duration-state-change ease-state-change"
           >
             {mobileMenuOpen ? (
               <CloseIcon className="w-5 h-5" />
@@ -56,7 +66,7 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
 
           <Link
             href="/"
-            className="flex items-center gap-gutter-xs md:gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-full px-gutter-xs"
+            className="flex items-center gap-gutter-xs md:gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-deep rounded-full px-gutter-xs"
           >
             <NaintramMark className="w-6 h-4 md:w-[30px] md:h-[22px] text-accent" />
             <span className="font-headline text-title-md md:text-headline-sm tracking-widest text-on-primary">
@@ -91,7 +101,7 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
           <Link
             href="/search"
             aria-label="Search catalog"
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-on-primary hover:bg-accent hover:text-on-accent transition-colors duration-state-change ease-state-change"
+            className="clay-pill clay-press md:hidden inline-flex items-center justify-center w-9 h-9 text-on-primary hover:bg-rose hover:text-on-accent transition-colors duration-state-change ease-state-change"
           >
             <SearchIcon className="w-[19px] h-[19px]" />
           </Link>
@@ -99,10 +109,10 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
           <Link
             href="/wishlist"
             aria-label={`Saved items (${wishlistCount})`}
-            className={`inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-colors duration-state-change ease-state-change ${
+            className={`clay-pill clay-press inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 transition-colors duration-state-change ease-state-change ${
               pathname === "/wishlist"
                 ? "text-accent"
-                : "text-on-primary hover:bg-accent hover:text-on-accent"
+                : "text-on-primary hover:bg-rose hover:text-on-accent"
             }`}
           >
             <HeartIcon filled={pathname === "/wishlist"} className="w-[19px] h-[19px]" />
@@ -111,10 +121,10 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
           <Link
             href="/cart"
             aria-label={`Shopping bag with ${cartCount} items`}
-            className={`relative inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-colors duration-state-change ease-state-change ${
+            className={`clay-pill clay-press relative inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 transition-colors duration-state-change ease-state-change ${
               pathname === "/cart"
                 ? "text-accent"
-                : "text-on-primary hover:bg-accent hover:text-on-accent"
+                : "text-on-primary hover:bg-rose hover:text-on-accent"
             }`}
           >
             <BagIcon className="w-[19px] h-[19px]" />
@@ -132,10 +142,10 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
               <Link
                 href="/orders"
                 aria-label="Account"
-                className={`inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-colors duration-state-change ease-state-change ${
+                className={`clay-pill clay-press inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 transition-colors duration-state-change ease-state-change ${
                   pathname === "/orders" || pathname === "/admin"
                     ? "text-accent"
-                    : "text-on-primary hover:bg-accent hover:text-on-accent"
+                    : "text-on-primary hover:bg-rose hover:text-on-accent"
                 }`}
               >
                 <PersonIcon className="w-[19px] h-[19px]" />
@@ -153,10 +163,10 @@ export function Header({ isAuthenticated = false }: { isAuthenticated?: boolean 
             <Link
               href="/login"
               aria-label="Account sign in"
-              className={`inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-colors duration-state-change ease-state-change ${
+              className={`clay-pill clay-press inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 transition-colors duration-state-change ease-state-change ${
                 pathname === "/login"
                   ? "text-accent"
-                  : "text-on-primary hover:bg-accent hover:text-on-accent"
+                  : "text-on-primary hover:bg-rose hover:text-on-accent"
               }`}
             >
               <PersonIcon className="w-[19px] h-[19px]" />

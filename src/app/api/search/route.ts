@@ -16,9 +16,14 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     products: products.slice(0, 6).map((product) => ({
+      id: product.id,
       slug: product.slug,
       name: product.name,
       category: product.category,
+      price: product.price,
+      image: product.image,
+      stock: product.stock,
+      variants: product.variants,
     })),
   });
 }

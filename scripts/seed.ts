@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { PRODUCTS as CATALOG_PRODUCTS } from "../src/data/catalog";
 
 type ProductCategory = "clothing" | "cosmetics";
 type OrderStatus = "Placed" | "Packed" | "Shipped" | "Delivered";
@@ -45,7 +46,7 @@ const FOUNDATION_SHADES = [
   "08 Deep Espresso",
 ];
 
-const PRODUCTS: ProductSeed[] = [
+const LEGACY_PRODUCTS: ProductSeed[] = [
   {
     name: "Naintram Core Tee",
     category: "clothing",
@@ -155,6 +156,30 @@ const PRODUCTS: ProductSeed[] = [
     image_url: "/images/prod_ritual_box.jpg",
   },
 ];
+
+const LEGACY_PRODUCTS_BY_NAME = new Map(
+  LEGACY_PRODUCTS.map((product) => [product.name, product])
+);
+
+const PRODUCTS: ProductSeed[] = CATALOG_PRODUCTS.map((product) => {
+  const legacyProduct = LEGACY_PRODUCTS_BY_NAME.get(product.name);
+  if (legacyProduct) {
+    return legacyProduct;
+  }
+
+  return {
+    name: product.name,
+    category: product.category,
+    description: product.shortDesc,
+    price: product.price,
+    sizes_or_shades:
+      product.sizes ??
+      product.shades?.map((shade) => shade.name) ??
+      ["Standard"],
+    stock: product.stock,
+    image_url: product.image,
+  };
+});
 
 const CUSTOMERS: CustomerSeed[] = [
   {
@@ -488,6 +513,14 @@ async function seedOrders(
     };
     const razorpayOrderId = `seed_order_${index + 1}`;
     const razorpayPaymentId = `seed_payment_${index + 1}`;
+    const subtotal = seedOrder.items.reduce((total, item) => {
+      const product = PRODUCTS.find((candidate) => candidate.name === item.product);
+      if (!product) {
+        throw new Error(`Missing product price for ${item.product}`);
+      }
+      return total + product.price * item.quantity;
+    }, 0);
+    const expectedAmount = subtotal + (subtotal >= 999 ? 0 : 79);
 
     const { data: orderId, error: rpcError } = await supabase.rpc(
       "create_paid_order",
@@ -497,6 +530,7 @@ async function seedOrders(
         p_razorpay_payment_id: razorpayPaymentId,
         p_address: address,
         p_items: items,
+        p_expected_amount: expectedAmount,
       }
     );
     if (rpcError || typeof orderId !== "string") {

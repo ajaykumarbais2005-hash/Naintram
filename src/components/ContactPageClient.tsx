@@ -54,7 +54,7 @@ export function ContactPageClient() {
             Questions on sizing, shade matching, or wholesale? Write to our studio team—we reply
             within one business day.
           </p>
-          <div className="rounded-lg bg-surface-card p-gutter-lg shadow-soft flex flex-col gap-gutter-sm mt-gutter-sm">
+          <div className="clay p-gutter-lg flex flex-col gap-gutter-sm mt-gutter-sm">
             <div className="flex items-center gap-gutter-sm">
               <MailIcon className="w-5 h-5 text-on-surface shrink-0" />
               <a href="mailto:hello@naintram.in" className="font-body text-label-lg text-on-surface underline">
@@ -69,7 +69,7 @@ export function ContactPageClient() {
             </div>
           </div>
         </div>
-        <div className="lg:col-span-7 rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft">
+        <div className="clay lg:col-span-7 p-gutter-lg md:p-gutter-xl">
           <form className="flex flex-col gap-gutter-md" onSubmit={handleSubmit}>
             <div className="absolute left-[-9999px]" aria-hidden="true">
               <label>
@@ -92,7 +92,7 @@ export function ContactPageClient() {
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Your full name"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
             <label className="flex flex-col gap-gutter-xs">
@@ -103,7 +103,7 @@ export function ContactPageClient() {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@domain.in"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
             <label className="flex flex-col gap-gutter-xs">
@@ -114,7 +114,7 @@ export function ContactPageClient() {
                 onChange={(event) => setMessage(event.target.value)}
                 placeholder="How can we help?"
                 required
-                className="w-full rounded-lg border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
             <div className="flex flex-wrap items-center gap-gutter-md">

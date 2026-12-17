@@ -95,7 +95,7 @@ export function ShopCatalogClient({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search clothes & cosmetics..."
                 aria-label="Search products"
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted pl-11 pr-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted pl-11 pr-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
 
@@ -107,7 +107,7 @@ export function ShopCatalogClient({
                 onChange={(e) =>
                   pushFilterUrl(category, query, e.target.value as SortMode)
                 }
-                className="rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="clay-inset text-on-surface px-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -136,10 +136,10 @@ export function ShopCatalogClient({
                     setLimit(12);
                     pushFilterUrl(tab.id, query, sortMode);
                   }}
-                  className={`rounded-full px-gutter-lg py-gutter-sm font-body text-label-lg transition-colors cursor-pointer ${
+                  className={`clay-pill clay-press px-gutter-lg py-gutter-sm font-body text-label-lg transition-colors cursor-pointer ${
                     selected
                       ? "bg-highlight text-on-highlight"
-                      : "border border-outline bg-transparent text-on-surface hover:bg-surface-card"
+                      : "bg-surface-card text-on-surface hover:bg-surface-tint"
                   }`}
                 >
                   {tab.label}
@@ -158,7 +158,7 @@ export function ShopCatalogClient({
       {errorMessage && (
         <div
           role="alert"
-          className="mb-gutter-lg rounded-lg border border-error bg-error/10 p-gutter-md font-body text-body-sm text-error"
+          className="clay mb-gutter-lg bg-error/10 p-gutter-md font-body text-body-sm text-error"
         >
           Unable to load products from Supabase: {errorMessage}
         </div>
@@ -166,7 +166,7 @@ export function ShopCatalogClient({
 
       {/* 4-Column Product Grid */}
       {visible.length === 0 ? (
-        <div className="rounded-lg bg-surface-card p-gutter-xl shadow-soft text-center font-body text-body-md text-on-surface-muted mb-section">
+        <div className="clay p-gutter-xl text-center font-body text-body-md text-on-surface-muted mb-section">
           {query.trim()
             ? `No products found matching "${query}". Try searching kurta, hoodie, serum, kajal, or lip balm.`
             : "No products found in this category yet."}

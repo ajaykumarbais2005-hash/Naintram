@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { LockIcon, TrashIcon } from "@/components/Icons";
+import { SavedAddressManager } from "@/components/SavedAddressManager";
 import { formatINR } from "@/data/catalog";
 import { useCartStore } from "@/store/useCartStore";
 
@@ -61,6 +62,7 @@ export default function CartPage() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
   const clearCart = useCartStore((s) => s.clearCart);
+  const reconcileLegacyItems = useCartStore((s) => s.reconcileLegacyItems);
 
   const [address, setAddress] = useState({
     fullName: "Aarav Mehta",
@@ -75,7 +77,6 @@ export default function CartPage() {
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponDiscount, setCouponDiscount] = useState(0);
-  const [serverTotal, setServerTotal] = useState<number | null>(null);
   const [serverTotalSubtotal, setServerTotalSubtotal] = useState<number | null>(
     null
   );
@@ -86,6 +87,9 @@ export default function CartPage() {
     orderId: string;
     amount: number;
   } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">(
+    "online"
+  );
 
   const visibleItems = hasHydrated ? items : [];
   const cartCount = visibleItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -96,15 +100,19 @@ export default function CartPage() {
   const remainingForFreeShipping = Math.max(0, 999 - cartSubtotal);
   const progress = Math.min(100, (cartSubtotal / 999) * 100);
   const shipping = cartSubtotal >= 999 ? 0 : 79;
+  const codFee = paymentMethod === "cod" ? 49 : 0;
   const quoteIsCurrent = serverTotalSubtotal === cartSubtotal;
   const displayedCouponDiscount = quoteIsCurrent ? couponDiscount : 0;
   const displayedTotal =
-    quoteIsCurrent && serverTotal !== null
-      ? serverTotal
-      : cartSubtotal - displayedCouponDiscount + shipping;
+    cartSubtotal - displayedCouponDiscount + shipping + codFee;
+
+  useEffect(() => {
+    if (hasHydrated) {
+      void reconcileLegacyItems();
+    }
+  }, [hasHydrated, reconcileLegacyItems]);
 
   const resetServerQuote = () => {
-    setServerTotal(null);
     setServerTotalSubtotal(null);
     setCouponDiscount(0);
     setAppliedCoupon(null);
@@ -164,7 +172,6 @@ export default function CartPage() {
       }
       setAppliedCoupon(data.couponCode);
       setCouponDiscount(data.discount ?? 0);
-      setServerTotal(data.total ?? null);
       setServerTotalSubtotal(cartSubtotal);
     } catch {
       setCouponError("Unable to validate coupon.");
@@ -191,6 +198,7 @@ export default function CartPage() {
           })),
           address,
           couponCode: appliedCoupon,
+          payment_method: paymentMethod,
         }),
       });
     } catch {
@@ -208,6 +216,8 @@ export default function CartPage() {
       shipping?: number;
       total?: number;
       couponCode?: string | null;
+      paymentMethod?: "online" | "cod";
+      codFee?: number;
       error?: string;
     };
     try {
@@ -224,9 +234,15 @@ export default function CartPage() {
     }
 
     setCouponDiscount(createData.discount ?? 0);
-    setServerTotal(createData.total ?? null);
     setServerTotalSubtotal(cartSubtotal);
     setAppliedCoupon(createData.couponCode ?? null);
+
+    if (createData.paymentMethod === "cod") {
+      clearCart();
+      router.push(`/order-confirmation?order=${createData.orderId}`);
+      router.refresh();
+      return;
+    }
 
     if (createData.demo) {
       setDemoPayment({
@@ -262,7 +278,7 @@ export default function CartPage() {
         name: address.fullName,
         contact: address.phone,
       },
-      theme: { color: "#2B1038" },
+      theme: { color: "#6E2D40" },
       handler: async (paymentResponse) => {
         let verifyResponse: Response;
         try {
@@ -332,7 +348,7 @@ export default function CartPage() {
           aria-labelledby="demo-payment-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/60 px-gutter-md"
         >
-          <div className="w-full max-w-md rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg">
+          <div className="clay w-full max-w-md p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs text-center">
               <span className="font-body text-label-md text-on-surface-muted uppercase tracking-widest">
                 Razorpay Test Mode
@@ -397,11 +413,11 @@ export default function CartPage() {
       </div>
 
       {!hasHydrated ? (
-        <div className="rounded-lg bg-surface-card p-gutter-xl shadow-soft font-body text-body-md text-on-surface-muted mb-section">
+        <div className="clay p-gutter-xl font-body text-body-md text-on-surface-muted mb-section">
           Loading your bag...
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="rounded-lg bg-surface-card p-gutter-xl shadow-soft text-center flex flex-col items-center gap-gutter-md mb-section">
+        <div className="clay p-gutter-xl text-center flex flex-col items-center gap-gutter-md mb-section">
           <p className="font-body text-body-md text-on-surface-muted">
             Your NAINTRAM bag is currently empty.
           </p>
@@ -413,7 +429,11 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl pb-section items-start">
           {/* Left Column: Cart Items + Delivery Address Form */}
           <div className="lg:col-span-7 flex flex-col gap-gutter-xl">
-            <section className="rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg">
+            <SavedAddressManager
+              onSelect={(savedAddress) => setAddress(savedAddress)}
+            />
+
+            <section className="clay p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
               <div className="flex items-center justify-between border-b border-outline-subtle pb-gutter-sm">
                 <h2 className="font-headline text-headline-sm text-on-surface">
                   Bag Items ({cartCount})
@@ -438,16 +458,18 @@ export default function CartPage() {
                       isLast ? "" : "pb-gutter-md border-b border-outline-subtle"
                     }`}
                   >
-                    <Link href={`/products/${item.slug}`} className="shrink-0">
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        width={96}
-                        height={112}
-                        sizes="96px"
-                        loading="lazy"
-                        className="w-24 h-28 object-cover rounded-md"
-                      />
+                    <div className="shrink-0 flex flex-col gap-gutter-sm">
+                      <Link href={`/products/${item.slug}`}>
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          width={96}
+                          height={112}
+                          sizes="96px"
+                          loading="lazy"
+                          className="w-24 h-28 object-cover rounded-md"
+                        />
+                      </Link>
                       <div className="flex items-center gap-gutter-sm">
                         <button
                           type="button"
@@ -462,7 +484,7 @@ export default function CartPage() {
                           </span>
                         )}
                       </div>
-                    </Link>
+                    </div>
 
                     <div className="flex-1 flex flex-col gap-gutter-xs">
                       <div className="flex items-start justify-between gap-gutter-sm">
@@ -485,7 +507,7 @@ export default function CartPage() {
 
                       <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
                         <div className="flex items-center gap-gutter-sm">
-                          <div className="inline-flex items-center rounded-full border border-outline px-gutter-xs py-0.5">
+                          <div className="clay-inset inline-flex items-center px-gutter-xs py-0.5">
                             <button
                               type="button"
                               onClick={() => {
@@ -493,7 +515,7 @@ export default function CartPage() {
                                 updateQuantity(item.productId, item.variant, -1);
                               }}
                               aria-label={`Decrease quantity for ${item.name}`}
-                              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-tint cursor-pointer"
+                              className="clay-pill clay-press w-7 h-7 inline-flex items-center justify-center text-on-surface hover:bg-surface-tint cursor-pointer"
                             >
                               −
                             </button>
@@ -508,7 +530,7 @@ export default function CartPage() {
                                 updateQuantity(item.productId, item.variant, 1);
                               }}
                               aria-label={`Increase quantity for ${item.name}`}
-                              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-on-surface hover:bg-surface-tint cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="clay-pill clay-press w-7 h-7 inline-flex items-center justify-center text-on-surface hover:bg-surface-tint cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               +
                             </button>
@@ -539,7 +561,7 @@ export default function CartPage() {
             </section>
 
             {/* Delivery Address Form */}
-            <section className="rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg">
+            <section className="clay p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
               <h2 className="font-headline text-headline-sm text-on-surface border-b border-outline-subtle pb-gutter-sm">
                 Delivery Address
               </h2>
@@ -555,7 +577,7 @@ export default function CartPage() {
                     required
                     value={address.fullName}
                     onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                    className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
                 </label>
 
@@ -567,7 +589,7 @@ export default function CartPage() {
                     required
                     value={address.phone}
                     onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                    className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
                 </label>
 
@@ -578,7 +600,7 @@ export default function CartPage() {
                     required
                     value={address.line}
                     onChange={(e) => setAddress({ ...address, line: e.target.value })}
-                    className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
                 </label>
 
@@ -589,7 +611,7 @@ export default function CartPage() {
                     required
                     value={address.city}
                     onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
                 </label>
 
@@ -601,7 +623,7 @@ export default function CartPage() {
                       required
                       value={address.state}
                       onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                      className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                   </label>
 
@@ -616,7 +638,7 @@ export default function CartPage() {
                         setAddress({ ...address, pin: e.target.value });
                         setPincodeStatus(null);
                       }}
-                      className="w-full rounded-full border border-outline bg-surface-card text-on-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="clay-inset w-full text-on-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                   </label>
                 </div>
@@ -625,12 +647,37 @@ export default function CartPage() {
           </div>
 
           {/* Right Column: Order Summary */}
-          <aside className="lg:col-span-5 rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-lg sticky top-28">
+          <aside className="clay lg:col-span-5 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg sticky top-28">
             <h2 className="font-headline text-headline-sm text-on-surface border-b border-outline-subtle pb-gutter-sm">
               Order Summary
             </h2>
 
             <div className="flex flex-col gap-gutter-sm">
+              <fieldset className="flex flex-col gap-gutter-sm">
+                <legend className="font-body text-label-lg text-on-surface">
+                  Payment method
+                </legend>
+                <label className="flex items-center gap-gutter-sm font-body text-body-sm">
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value="online"
+                    checked={paymentMethod === "online"}
+                    onChange={() => setPaymentMethod("online")}
+                  />
+                  Pay online
+                </label>
+                <label className="flex items-center gap-gutter-sm font-body text-body-sm">
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() => setPaymentMethod("cod")}
+                  />
+                  Cash on delivery
+                </label>
+              </fieldset>
               <div className="flex items-center justify-between">
                 <span className="font-body text-body-md text-on-surface-muted">Subtotal</span>
                 <span className="font-body text-body-md text-on-surface tabular-nums">
@@ -656,6 +703,16 @@ export default function CartPage() {
                   </span>
                 </div>
               )}
+              {paymentMethod === "cod" && (
+                <div className="flex items-center justify-between">
+                  <span className="font-body text-body-md text-on-surface-muted">
+                    COD fee
+                  </span>
+                  <span className="font-body text-body-md text-on-surface tabular-nums">
+                    {formatINR(codFee)}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
@@ -669,7 +726,7 @@ export default function CartPage() {
               </div>
               <div className="h-2 rounded-full bg-surface-tint overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-highlight"
+                  className="h-full rounded-full bg-accent"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -681,13 +738,13 @@ export default function CartPage() {
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                 placeholder="Coupon code"
-                className="w-full rounded-full border border-outline bg-surface-card px-gutter-md py-gutter-sm font-body text-body-sm"
+                className="clay-inset w-full px-gutter-md py-gutter-sm font-body text-body-sm"
               />
               <button
                 type="button"
                 onClick={handleApplyCoupon}
                 disabled={couponLoading || !couponCode.trim()}
-                className="rounded-full border border-outline px-gutter-md py-gutter-sm font-body text-label-md disabled:opacity-50"
+                className="clay-pill clay-press px-gutter-md py-gutter-sm font-body text-label-md disabled:opacity-50"
               >
                 {couponLoading ? "Checking..." : "Apply"}
               </button>
@@ -701,7 +758,7 @@ export default function CartPage() {
             <div className="border-t border-outline-subtle pt-gutter-md flex items-center justify-between">
               <span className="font-headline text-title-md text-on-surface">Total</span>
               <span className="font-headline text-headline-md text-on-surface tabular-nums">
-                {formatINR(cartSubtotal)}
+                {formatINR(displayedTotal)}
               </span>
             </div>
 

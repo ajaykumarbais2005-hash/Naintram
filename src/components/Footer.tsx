@@ -94,7 +94,7 @@ export function Footer() {
                 placeholder="you@domain.in"
                 aria-label="Email address for newsletter"
                 required
-                className="w-full rounded-full border border-outline bg-surface-card text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="clay-inset w-full text-on-surface placeholder:text-on-surface-muted px-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-deep"
               />
               <Button
                 type="submit"
@@ -106,7 +106,7 @@ export function Footer() {
               </Button>
             </form>
             {subscribed && (
-              <p role="status" className="font-body text-body-sm text-highlight">
+              <p role="status" className="font-body text-body-sm text-success">
                 Welcome to the NAINTRAM Journal.
               </p>
             )}

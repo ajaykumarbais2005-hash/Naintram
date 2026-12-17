@@ -41,7 +41,7 @@ async function OrderConfirmationContent({
     return (
       <div className="max-w-3xl w-full mx-auto px-gutter-md md:px-gutter-xl py-section">
         <div className="rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col items-center text-center gap-gutter-lg">
-          <div className="w-16 h-16 rounded-full bg-highlight text-on-highlight inline-flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-success text-on-success inline-flex items-center justify-center">
             <CheckIcon className="w-8 h-8" />
           </div>
           <div className="flex flex-col gap-gutter-xs">
@@ -117,7 +117,7 @@ async function OrderConfirmationContent({
   return (
     <div className="max-w-3xl w-full mx-auto px-gutter-md md:px-gutter-xl py-section">
       <div className="rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col items-center text-center gap-gutter-lg">
-        <div className="w-16 h-16 rounded-full bg-highlight text-on-highlight inline-flex items-center justify-center">
+        <div className="w-16 h-16 rounded-full bg-success text-on-success inline-flex items-center justify-center">
           <CheckIcon className="w-8 h-8" />
         </div>
 

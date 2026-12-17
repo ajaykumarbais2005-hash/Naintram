@@ -1,34 +1,38 @@
 @import "tailwindcss";
+@config "../../tailwind.config.mjs";
 
 @theme inline {
-  /* NAINTRAM Signature Palette */
-  --color-eclipse-plum: #2B1038;
-  --color-on-eclipse-plum: #FFF3E6;
-  --color-moonmilk: #FFF3E6;
-  --color-on-moonmilk: #2B1038;
-  --color-lunar-apricot: #FFB48A;
-  --color-on-lunar-apricot: #2B1038;
-  --color-nain-teal: #2FE3C0;
-  --color-on-nain-teal: #002019;
+  /* NAINTRAM Dusty Rose Palette */
+  --color-ink: #381A27;
+  --color-rose-deep: #6E2D40;
+  --color-rose-mid: #98546D;
+  --color-rose: #C27C92;
+  --color-pink: #E7A9BA;
+  --color-blush: #F7E4E9;
+  --color-ink-rgb: 56, 26, 39;
+  --color-pink-rgb: 231, 169, 186;
+  --color-highlight-rgb: 47, 227, 192;
 
   /* Semantic Color Roles */
-  --color-primary: #2B1038;
-  --color-on-primary: #FFF3E6;
-  --color-accent: #FFB48A;
-  --color-on-accent: #2B1038;
+  --color-primary: var(--color-ink);
+  --color-on-primary: var(--color-blush);
+  --color-accent: var(--color-pink);
+  --color-on-accent: var(--color-ink);
   --color-highlight: #2FE3C0;
   --color-on-highlight: #002019;
-  --color-surface: #FFF3E6;
-  --color-on-surface: #2B1038;
-  --color-surface-card: #FFFDF9;
-  --color-on-surface-card: #2B1038;
-  --color-surface-tint: #F2E2D0;
-  --color-on-surface-tint: #2B1038;
-  --color-on-surface-muted: #583D61;
-  --color-outline: #2B1038;
-  --color-outline-subtle: #DDD0DC;
+  --color-surface: var(--color-blush);
+  --color-on-surface: var(--color-ink);
+  --color-surface-card: var(--color-blush);
+  --color-on-surface-card: var(--color-ink);
+  --color-surface-tint: var(--color-blush);
+  --color-on-surface-tint: var(--color-ink);
+  --color-on-surface-muted: var(--color-rose-deep);
+  --color-outline: var(--color-rose-mid);
+  --color-outline-subtle: var(--color-rose);
   --color-error: #BA1A1A;
   --color-on-error: #FFFFFF;
+  --color-success: #2E7D32;
+  --color-on-success: #FFFFFF;
 
   /* Fonts via next/font CSS variables */
   --font-display: var(--font-playfair), Georgia, serif;
@@ -129,15 +133,346 @@
 }
 
 .shadow-soft {
-  box-shadow: 0 10px 30px -10px rgba(43, 16, 56, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(var(--color-ink-rgb), 0.08);
+}
+
+.clay {
+  border: 0;
+  border-radius: 32px;
+  background: var(--color-blush);
+  box-shadow:
+    20px 20px 40px rgba(var(--color-ink-rgb), 0.18),
+    -10px -10px 24px rgba(255, 255, 255, 0.7),
+    inset 8px 8px 16px rgba(255, 255, 255, 0.6),
+    inset -8px -8px 16px rgba(var(--color-ink-rgb), 0.12);
+}
+
+.clay-inset {
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-blush);
+  box-shadow:
+    inset 8px 8px 16px rgba(255, 255, 255, 0.6),
+    inset -8px -8px 16px rgba(var(--color-ink-rgb), 0.12);
+}
+
+.clay-pill {
+  border: 0;
+  border-radius: 9999px;
+  box-shadow:
+    10px 10px 22px rgba(var(--color-ink-rgb), 0.16),
+    -6px -6px 14px rgba(255, 255, 255, 0.64),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.42),
+    inset -4px -4px 8px rgba(var(--color-ink-rgb), 0.1);
+}
+
+.clay-press {
+  transition-property: transform, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.clay-press:active,
+.clay-press[aria-pressed="true"] {
+  transform: scale(0.97);
+  box-shadow:
+    4px 4px 10px rgba(var(--color-ink-rgb), 0.14),
+    -2px -2px 7px rgba(255, 255, 255, 0.45),
+    inset 6px 6px 12px rgba(var(--color-ink-rgb), 0.12),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.5);
+}
+
+.clay-tilt {
+  transition: transform 250ms ease-out;
+  transform: perspective(900px) rotateX(0deg) rotateY(0deg);
+}
+
+.clay-tilt:hover {
+  transform: perspective(900px) rotateX(-1deg) rotateY(2deg) translateY(-4px);
+}
+
+.clay-reveal {
+  --mx: 50%;
+  --my: 50%;
+  --scene-x: 0deg;
+  --scene-y: 0deg;
+  --object-y-left: 0deg;
+  --object-y-right: 0deg;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.clay-reveal__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--scene-x)) rotateY(var(--scene-y));
+  will-change: transform;
+}
+
+.clay-reveal__scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.clay-reveal__scene--dim {
+  opacity: 0.58;
+  filter: blur(2px) saturate(0.78);
+}
+
+.clay-reveal__scene--bright {
+  opacity: 1;
+  filter: saturate(1.08) brightness(1.08);
+  -webkit-mask-image: radial-gradient(
+    circle 220px at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.9) 46%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    circle 220px at var(--mx) var(--my),
+    #000 0%,
+    rgba(0, 0, 0, 0.9) 46%,
+    transparent 72%
+  );
+}
+
+.clay-reveal__spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 220px at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.24),
+    rgba(var(--color-pink-rgb), 0.08) 48%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+}
+
+.clay-reveal__centre-line {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    transparent,
+    rgba(var(--color-ink-rgb), 0.16),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.clay-object {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.clay-object[data-side="left"] {
+  transform: translateZ(var(--depth)) rotateY(var(--object-y-left));
+}
+
+.clay-object[data-side="right"] {
+  transform: translateZ(var(--depth)) rotateY(var(--object-y-right));
+}
+
+.clay-eclipse {
+  --depth: 70px;
+  left: 17%;
+  top: 17%;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--color-pink);
+  box-shadow:
+    18px 18px 34px rgba(var(--color-ink-rgb), 0.22),
+    -8px -8px 20px rgba(255, 255, 255, 0.72),
+    inset 9px 9px 18px rgba(255, 255, 255, 0.58),
+    inset -9px -9px 18px rgba(var(--color-ink-rgb), 0.14);
+}
+
+.clay-crescent {
+  --depth: 42px;
+  right: 16%;
+  top: 12%;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow:
+    16px 16px 30px rgba(var(--color-ink-rgb), 0.26),
+    -8px -8px 18px rgba(255, 255, 255, 0.52),
+    inset 8px 8px 16px rgba(255, 255, 255, 0.2),
+    inset -8px -8px 16px rgba(0, 0, 0, 0.18);
+}
+
+.clay-crescent::after {
+  content: "";
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  top: -7px;
+  right: -15px;
+  border-radius: 50%;
+  background: var(--color-blush);
+}
+
+.clay-tee {
+  --depth: 34px;
+  left: 14%;
+  bottom: 10%;
+  width: 158px;
+  height: 132px;
+  background: var(--color-blush);
+  clip-path: polygon(24% 0, 38% 9%, 62% 9%, 76% 0, 100% 24%, 82% 40%, 72% 30%, 72% 100%, 28% 100%, 28% 30%, 18% 40%, 0 24%);
+  filter: drop-shadow(14px 14px 18px rgba(var(--color-ink-rgb), 0.18));
+}
+
+.clay-balm {
+  --depth: 82px;
+  right: 20%;
+  bottom: 15%;
+  width: 58px;
+  height: 142px;
+  border-radius: 24px 24px 18px 18px;
+  background: var(--color-pink);
+  box-shadow:
+    14px 16px 26px rgba(var(--color-ink-rgb), 0.2),
+    inset 7px 7px 14px rgba(255, 255, 255, 0.52),
+    inset -7px -7px 14px rgba(var(--color-ink-rgb), 0.12);
+}
+
+.clay-balm::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: -24px;
+  height: 36px;
+  border-radius: 18px 18px 8px 8px;
+  background: var(--color-primary);
+}
+
+.clay-serum {
+  --depth: 96px;
+  left: 40%;
+  top: 31%;
+  width: 76px;
+  height: 150px;
+  border-radius: 26px 26px 20px 20px;
+  background: var(--color-highlight);
+  box-shadow:
+    15px 18px 28px rgba(var(--color-ink-rgb), 0.2),
+    inset 8px 8px 16px rgba(255, 255, 255, 0.5),
+    inset -8px -8px 16px rgba(var(--color-ink-rgb), 0.12);
+}
+
+.clay-serum::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: -45px;
+  width: 36px;
+  height: 54px;
+  border-radius: 16px 16px 6px 6px;
+  background: var(--color-primary);
+}
+
+.clay-tote {
+  --depth: 56px;
+  right: 8%;
+  top: 43%;
+  width: 138px;
+  height: 112px;
+  border-radius: 22px 22px 32px 32px;
+  background: var(--color-blush);
+  box-shadow:
+    16px 18px 32px rgba(var(--color-ink-rgb), 0.19),
+    inset 8px 8px 16px rgba(255, 255, 255, 0.58),
+    inset -8px -8px 16px rgba(var(--color-ink-rgb), 0.12);
+}
+
+.clay-tote::before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  top: -42px;
+  width: 66px;
+  height: 72px;
+  border: 14px solid var(--color-blush);
+  border-bottom: 0;
+  border-radius: 48px 48px 0 0;
+}
+
+.clay-teal-blob {
+  --depth: 120px;
+  left: 8%;
+  top: 48%;
+  width: 36px;
+  height: 36px;
+  border-radius: 60% 40% 68% 32%;
+  background: var(--color-highlight);
+  box-shadow:
+    8px 10px 16px rgba(var(--color-ink-rgb), 0.16),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.5);
+}
+
+.clay-teal-blob--small {
+  --depth: 100px;
+  left: auto;
+  right: 8%;
+  top: 29%;
+  width: 24px;
+  height: 24px;
+}
+
+.admin-clay {
+  animation: none !important;
+}
+
+.admin-clay *,
+.admin-clay *::before,
+.admin-clay *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.admin-clay article,
+.admin-clay section.rounded-lg,
+.admin-clay div.rounded-lg.bg-surface-card {
+  box-shadow:
+    8px 8px 18px rgba(var(--color-ink-rgb), 0.12),
+    -4px -4px 12px rgba(255, 255, 255, 0.5);
+}
+
+.admin-clay button.rounded-full,
+.admin-clay a.rounded-full {
+  box-shadow: 4px 4px 10px rgba(var(--color-ink-rgb), 0.12);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+h1,
+h2,
+h3 {
+  color: var(--color-rose-deep) !important;
+}
+
+a:not(.text-on-primary):not(.text-on-accent):not(.text-accent) {
+  color: var(--color-rose-deep) !important;
+}
+
 :focus-visible {
-  outline: 2px solid #2B1038;
+  outline: 2px solid var(--color-rose-deep);
   outline-offset: 2px;
 }
 
@@ -151,5 +486,23 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .clay-reveal__scene--dim,
+  .clay-reveal__scene--bright {
+    opacity: 1;
+    filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .clay-reveal__spotlight,
+  .clay-reveal__centre-line {
+    display: none;
+  }
+
+  .clay-reveal__stage,
+  .clay-object {
+    transform: none !important;
   }
 }

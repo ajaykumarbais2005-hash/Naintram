@@ -568,7 +568,7 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">
+    <div className="admin-clay min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">
       <aside className="w-full lg:w-64 shrink-0 bg-primary text-on-primary p-gutter-lg flex flex-col justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-lg">
           <div>
@@ -636,7 +636,7 @@ export function AdminDashboardClient({
           </div>
         )}
         {statusMessage && (
-          <div role="status" className="mb-gutter-lg rounded-md bg-highlight/20 p-gutter-md text-on-surface">
+          <div role="status" className="mb-gutter-lg rounded-md bg-success/10 p-gutter-md text-success">
             {statusMessage}
           </div>
         )}
@@ -713,10 +713,26 @@ export function AdminDashboardClient({
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={salesChart}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis tickFormatter={(value) => `₹${value}`} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--color-rose-mid)"
+                      />
+                      <XAxis
+                        dataKey="day"
+                        stroke="var(--color-rose-mid)"
+                        tick={{ fill: "var(--color-ink)" }}
+                      />
+                      <YAxis
+                        tickFormatter={(value) => `₹${value}`}
+                        stroke="var(--color-rose-mid)"
+                        tick={{ fill: "var(--color-ink)" }}
+                      />
                       <Tooltip
+                        contentStyle={{
+                          backgroundColor: "var(--color-blush)",
+                          borderColor: "var(--color-rose-mid)",
+                          color: "var(--color-ink)",
+                        }}
                         formatter={(value) => [
                           formatINR(Number(value)),
                           "Sales",
@@ -725,7 +741,7 @@ export function AdminDashboardClient({
                       <Line
                         type="monotone"
                         dataKey="sales"
-                        stroke="#2B1038"
+                        stroke="var(--color-rose-deep)"
                         strokeWidth={3}
                       />
                     </LineChart>

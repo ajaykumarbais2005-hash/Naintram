@@ -87,11 +87,11 @@ export function HeaderSearch() {
         onFocus={() => setOpen(true)}
         placeholder="Search NAINTRAM"
         aria-label="Search products"
-        className="w-44 lg:w-56 rounded-full border border-on-primary/30 bg-on-primary text-on-surface placeholder:text-on-surface-muted pl-10 pr-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="clay-inset w-44 lg:w-56 text-on-surface placeholder:text-on-surface-muted pl-10 pr-gutter-md py-gutter-sm font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-deep"
       />
 
       {open && query.trim().length >= 2 && (
-        <div className="absolute right-0 top-full mt-gutter-sm w-72 rounded-lg bg-surface-card text-on-surface shadow-soft border border-outline-subtle overflow-hidden">
+        <div className="clay absolute right-0 top-full mt-gutter-sm w-72 text-on-surface overflow-hidden">
           {error ? (
             <p role="alert" className="p-gutter-md font-body text-body-sm text-error">
               {error}

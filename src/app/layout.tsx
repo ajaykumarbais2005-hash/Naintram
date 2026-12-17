@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Poppins } from "next/font/google";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
-import { Header } from "@/components/Header";
+import { Header, HeaderView } from "@/components/Header";
 import { WishlistSessionSync } from "@/components/WishlistSessionSync";
 import { getAuthenticatedProfile } from "@/lib/supabase/admin-auth";
 import { createPageMetadata } from "@/lib/metadata";
@@ -41,6 +41,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#381A27",
+};
+
 async function HeaderWithSession() {
   const { user } = await getAuthenticatedProfile();
   const isAuthenticated = Boolean(user);
@@ -60,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfairDisplay.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
-        <Suspense fallback={<Header />}>
+        <Suspense fallback={<HeaderView />}>
           <HeaderWithSession />
         </Suspense>
         <main className="flex-1">{children}</main>

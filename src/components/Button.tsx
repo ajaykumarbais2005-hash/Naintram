@@ -26,14 +26,14 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-on-accent hover:bg-eclipse-plum hover:text-on-eclipse-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+    "bg-accent text-on-accent hover:bg-rose-deep hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep",
   secondary:
-    "border border-outline bg-transparent text-on-surface hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+    "outline outline-1 outline-outline bg-surface-card text-on-surface hover:bg-rose-deep hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep",
   outline:
-    "border border-outline bg-surface-card text-on-surface hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-  icon: "w-10 h-10 border border-outline-subtle bg-surface-card text-on-surface hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+    "bg-surface-card text-on-surface hover:bg-rose-deep hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep",
+  icon: "w-10 h-10 bg-surface-card text-on-surface hover:bg-rose hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep",
   ghost:
-    "text-on-primary hover:bg-accent hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+    "text-on-primary hover:bg-rose hover:text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -51,7 +51,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const baseClasses =
-    "inline-flex items-center justify-center gap-gutter-sm rounded-full font-body font-medium transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
+    "clay-pill clay-press inline-flex items-center justify-center gap-gutter-sm font-body font-medium transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
   const sizeClass = variant === "icon" ? "" : SIZE_CLASSES[size];
   const widthClass = fullWidth ? "w-full" : "";
   const classes = `${baseClasses} ${VARIANT_CLASSES[variant]} ${sizeClass} ${widthClass} ${className}`.trim();

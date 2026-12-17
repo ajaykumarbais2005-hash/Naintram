@@ -5,6 +5,12 @@ export interface ShadeOption {
   hex: string;
 }
 
+export interface ProductVariant {
+  sizeOrShade: string;
+  stock: number;
+  sku: string;
+}
+
 export interface ProductSpec {
   label: string;
   value: string;
@@ -23,6 +29,7 @@ export interface Product {
   bestseller?: boolean;
   stock: number;
   inStock: boolean;
+  variants?: ProductVariant[];
   sizes?: string[];
   shades?: ShadeOption[];
   specs: ProductSpec[];
@@ -63,6 +70,20 @@ const COSMETICS_IMAGES = [
 ];
 
 const UNISEX_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
+
+function buildStaticVariants(
+  names: string[],
+  totalStock: number,
+  productId: string
+): ProductVariant[] {
+  const base = Math.floor(totalStock / names.length);
+  const remainder = totalStock % names.length;
+  return names.map((name, index) => ({
+    sizeOrShade: name,
+    stock: base + (index < remainder ? 1 : 0),
+    sku: `STATIC-${productId}-${index + 1}`,
+  }));
+}
 
 const LIP_SHADES: ShadeOption[] = [
   { name: "Clay", hex: "#B4654A" },
@@ -225,8 +246,10 @@ export const PRODUCTS: Product[] = [
   ...CLOTHING_SEED.map(([name, price, desc, bestseller, stock = 12], index): Product => {
     const image = CLOTHING_IMAGES[index % CLOTHING_IMAGES.length];
     const isOneSize = desc.toLowerCase().includes("one size");
+    const sizes = isOneSize ? ["One Size"] : UNISEX_SIZES;
+    const id = String(index + 1);
     return {
-      id: String(index + 1),
+      id,
       slug: slugify(name),
       name,
       price,
@@ -241,7 +264,8 @@ export const PRODUCTS: Product[] = [
       bestseller,
       stock,
       inStock: stock > 0,
-      sizes: isOneSize ? ["One Size"] : UNISEX_SIZES,
+      sizes,
+      variants: buildStaticVariants(sizes, stock, id),
       specs: [
         { label: "Fabric", value: index === 0 ? "100% Cotton, 220 GSM" : "Indian Handloom & Organic Cotton" },
         { label: "Fit", value: isOneSize ? "Universal Carry Fit" : "Boxy Unisex Silhouette" },
@@ -253,8 +277,15 @@ export const PRODUCTS: Product[] = [
     const image = COSMETICS_IMAGES[index % COSMETICS_IMAGES.length];
     const isLip = name.includes("Lip") || name.includes("Cheek");
     const isFoundation = name.includes("Foundation") || name.includes("Concealer");
+    const shades = isFoundation
+      ? FOUNDATION_SHADES
+      : isLip
+        ? LIP_SHADES
+        : undefined;
+    const variantNames = shades?.map((shade) => shade.name) ?? ["Standard"];
+    const id = String(51 + index);
     return {
-      id: String(51 + index),
+      id,
       slug: slugify(name),
       name,
       price,
@@ -269,7 +300,8 @@ export const PRODUCTS: Product[] = [
       bestseller,
       stock,
       inStock: stock > 0,
-      shades: isFoundation ? FOUNDATION_SHADES : isLip ? LIP_SHADES : undefined,
+      shades,
+      variants: buildStaticVariants(variantNames, stock, id),
       specs: [
         { label: "Finish", value: isLip ? "Sheer, Buildable Tint" : "Breathable Skin-First Finish" },
         { label: "Key Actives", value: "Kokum Butter, Saffron & Vitamin E" },
@@ -337,6 +369,7 @@ export function getDefaultVariant(product: Product): string {
   if (product.sizes?.length === 1) {
     return product.sizes[0];
   }
+
   if (product.shades?.length === 1) {
     return product.shades[0].name;
   }
@@ -344,6 +377,20 @@ export function getDefaultVariant(product: Product): string {
     return "";
   }
   return "Standard";
+}
+
+export function getVariantStock(
+  product: Product,
+  sizeOrShade: string
+): number {
+  if (!product.variants || product.variants.length === 0) {
+    return product.stock;
+  }
+  return (
+    product.variants.find(
+      (variant) => variant.sizeOrShade === sizeOrShade
+    )?.stock ?? 0
+  );
 }
 
 export function getProductBySlug(slug: string): Product | undefined {

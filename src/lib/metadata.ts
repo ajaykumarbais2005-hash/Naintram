@@ -8,7 +8,7 @@ export function createPageMetadata({
   title,
   description,
   path,
-  image = "/images/hero_editorial.jpg",
+  image = "/opengraph-image",
   noIndex = false,
 }: {
   title: string;

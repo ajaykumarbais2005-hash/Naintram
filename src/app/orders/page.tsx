@@ -34,12 +34,12 @@ interface CustomerOrder {
 }
 
 const STATUS_BADGE_CLASSES: Record<OrderStatus, string> = {
-  Placed: "bg-surface-tint text-on-surface border border-outline",
-  Packed: "bg-accent text-on-accent",
+  Placed: "bg-surface-tint text-on-surface",
+  Packed: "bg-rose text-on-accent",
   Shipped: "bg-primary text-on-primary",
   Delivered: "bg-highlight text-on-highlight",
-  Cancelled: "bg-error/10 text-error border border-error",
-  Refunded: "bg-surface-tint text-on-surface border border-outline-subtle",
+  Cancelled: "bg-error/10 text-error",
+  Refunded: "bg-surface-tint text-on-surface",
 };
 
 async function OrdersContent() {
@@ -57,7 +57,7 @@ async function OrdersContent() {
   if (error) {
     return (
       <div className="max-w-5xl mx-auto px-gutter-md py-section">
-        <div role="alert" className="rounded-lg bg-surface-card p-gutter-xl shadow-soft">
+        <div role="alert" className="clay p-gutter-xl">
           Unable to load your orders.
         </div>
       </div>
@@ -83,7 +83,7 @@ async function OrdersContent() {
       </div>
 
       {customerOrders.length === 0 ? (
-        <div className="rounded-lg bg-surface-card p-gutter-xl shadow-soft text-center font-body text-body-md text-on-surface-muted">
+        <div className="clay p-gutter-xl text-center font-body text-body-md text-on-surface-muted">
           You have no orders yet.
         </div>
       ) : (
@@ -91,7 +91,7 @@ async function OrdersContent() {
           {customerOrders.map((order) => (
             <article
               key={order.id}
-              className="rounded-lg bg-surface-card p-gutter-lg md:p-gutter-xl shadow-soft flex flex-col gap-gutter-md"
+              className="clay p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md"
             >
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-subtle pb-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-lg">
@@ -113,7 +113,7 @@ async function OrdersContent() {
 
                 <div className="flex items-center gap-gutter-md">
                   <span
-                    className={`rounded-full px-gutter-md py-gutter-xs font-body text-label-md ${STATUS_BADGE_CLASSES[order.status]}`}
+                    className={`clay-pill px-gutter-md py-gutter-xs font-body text-label-md ${STATUS_BADGE_CLASSES[order.status]}`}
                   >
                     {order.status}
                   </span>

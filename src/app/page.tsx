@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/Button";
+import { ClayRevealHero } from "@/components/ClayRevealHero";
 import { ArrowRightIcon } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
 import { HOMEPAGE_BESTSELLERS } from "@/data/catalog";
@@ -26,57 +27,14 @@ async function BestsellersGrid() {
 export default function HomePage() {
   return (
     <>
-      {/* Editorial Hero Section */}
-      <section className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-gutter-lg md:pt-gutter-xl pb-gutter-xl md:pb-section">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg md:gap-gutter-xl items-center">
-          <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col gap-gutter-md md:gap-gutter-lg">
-            <span
-              role="status"
-              className="inline-flex items-center gap-gutter-xs w-fit rounded-full bg-highlight text-on-highlight px-gutter-md py-gutter-xs"
-            >
-              <span className="font-body text-label-md">New Season</span>
-            </span>
-
-            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-              Wear it. Glow in it.
-            </h1>
-
-            <p className="font-body text-body-md md:text-body-lg text-on-surface-muted max-w-prose text-pretty">
-              Unisex fashion and skincare, made for every body.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <Button href="/shop" variant="primary" size="lg">
-                Shop Now
-              </Button>
-              <Button href="/shade-finder" variant="secondary" size="lg">
-                Find Your Shade
-              </Button>
-            </div>
-          </div>
-
-          <div className="order-1 lg:order-2 lg:col-span-7">
-            <div className="rounded-lg overflow-hidden shadow-soft bg-surface-card p-gutter-xs md:p-gutter-sm">
-              <Image
-                src="/images/hero_editorial.jpg"
-                alt="Two gender-neutral Indian models wearing NAINTRAM apparel and luminous kohl makeup"
-                width={1120}
-                height={760}
-                priority
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                className="w-full h-60 sm:h-80 lg:h-[460px] object-cover rounded-md"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <ClayRevealHero />
 
       {/* Two Large Collection Cards */}
       <section className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-gutter-xl md:pb-section">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md md:gap-gutter-xl items-stretch">
           <Link
             href="/shop?category=clothing"
-            className="rounded-lg bg-surface-card text-on-surface-card p-gutter-sm md:p-gutter-md shadow-soft flex md:flex-col items-center md:items-stretch gap-gutter-md h-full transition-transform duration-surface-enter ease-surface-enter hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="clay clay-tilt text-on-surface-card p-gutter-sm md:p-gutter-md flex md:flex-col items-center md:items-stretch gap-gutter-md h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Image
               src="/images/cat_apparel.jpg"
@@ -107,7 +65,7 @@ export default function HomePage() {
 
           <Link
             href="/shop?category=cosmetics"
-            className="rounded-lg bg-surface-card text-on-surface-card p-gutter-sm md:p-gutter-md shadow-soft flex md:flex-col items-center md:items-stretch gap-gutter-md h-full transition-transform duration-surface-enter ease-surface-enter hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="clay clay-tilt text-on-surface-card p-gutter-sm md:p-gutter-md flex md:flex-col items-center md:items-stretch gap-gutter-md h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Image
               src="/images/cat_cosmetics.jpg"
